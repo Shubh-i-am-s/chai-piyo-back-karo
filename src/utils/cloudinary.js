@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
-import ApiError from "./ApiError.js";
+import "dotenv/config";
+import { ApiError } from "./ApiError.js";
 import fs from "fs";
 
 cloudinary.config({
@@ -7,6 +8,8 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+
+console.log("Cloudinary Configured:", cloudinary.config());
 
 const uploadImageOnClaudinary = async (localFilePath) => {
   try {
@@ -16,7 +19,8 @@ const uploadImageOnClaudinary = async (localFilePath) => {
     });
     return resultUpload;
   } catch (error) {
-    throw new ApiError(400, "Failed to Upload image");
+    console.log("Cloudinary Error:", error);
+    throw new ApiError(500, "Failed to Upload image");
   } finally {
     fs.unlinkSync(localFilePath);
   }

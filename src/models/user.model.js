@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import "dotenv/config";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 const userSchema = new mongoose.Schema(
   {
@@ -47,14 +49,14 @@ const userSchema = new mongoose.Schema(
   }
 );
 //this function bcrypt the password before saving but before bcrypting unnecessarily check if the password is chnaged and if changed then bcrypt
-userSchema.pre("save", function (next) {
+userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
-  this.password = bcrypt.hashSync(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 //this check if password correct is correct or not. we compare user entered password and alrready this stored password anddddd database query hai isliye async await
 userSchema.methods.isPasswordCorrect = async function (password) {
-  await bcrypt.compare(password, this.password);
+  return await bcrypt.compare(password, this.password);
 };
 
 export const User = mongoose.model("user", userSchema);
@@ -65,8 +67,8 @@ export const User = mongoose.model("user", userSchema);
 //2. secret: proces.env.accTkn and refTkn
 //3.expireIn:
 
-userschema.methods.generateAccessToken = function () {
-  jwt.sign(
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
     {
       id: this._id,
       email: this.email,
@@ -80,8 +82,8 @@ userschema.methods.generateAccessToken = function () {
   );
 };
 
-userschema.methods.generateRefreshToken = function () {
-  jwt.sign(
+userSchema.methods.generateRefreshToken = function () {
+  return jwt.sign(
     {
       id: this._id,
     },
